@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SNK Hall Allocation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-bg: #E8F6F4; 
+            --content-bg: #FFFFFF;
+            --text-dark: #2D3748;
+            --text-muted: #718096;
+            --theme-color: #2C7A7B; /* Teal */
+            --theme-hover: #236363;
+            --card-bg: #E6FFFA;
+            --border-radius: 12px;
+            --danger: #e53e3e;
+            --success: #38a169;
+            --warning: #d69e2e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { display: flex; min-height: 100vh; background-color: var(--content-bg); }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--primary-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            border-right: 1px solid #b2f5ea;
+        }
+
+        .logo {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 22px; font-weight: 700; color: var(--theme-color);
+            margin-bottom: 50px;
+        }
+
+        .menu { list-style: none; }
+     .menu-item { 
+            margin-bottom: 8px; /* Reduced from 15px */
+        }
+
+        .menu-link {
+            text-decoration: none; 
+            color: var(--theme-color);
+            font-size: 15px; 
+            font-weight: 500;
+            display: flex; 
+            align-items: center; 
+            gap: 12px;
+            padding: 10px 15px; /* Reduced vertical padding from 12px */
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .menu-link:hover, .menu-link.active {
+            background-color: var(--theme-color); color: white;
+        }
+
+        .badge {
+            background-color: var(--danger); color: white;
+            font-size: 10px; padding: 2px 8px; border-radius: 12px;
+            margin-left: auto;
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            flex: 1; padding: 40px 50px; overflow-y: auto;
+        }
+
+        .header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { color: var(--theme-color); font-size: 28px; font-weight: 700; }
+        .header-meta { text-align: right; font-size: 14px; color: var(--text-muted); }
+
+        /* Hall Profile - Compact */
+        .hall-profile-card {
+            display: flex; gap: 25px; background: white;
+            border: 1px solid #e2e8f0; border-radius: var(--border-radius);
+            padding: 20px; margin-bottom: 30px; align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .hall-img {
+            width: 120px; height: 80px; border-radius: 8px; object-fit: cover;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 20px; margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg); padding: 20px;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--theme-color);
+        }
+
+        .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;}
+        .stat-value { font-size: 24px; font-weight: 700; color: var(--text-dark); margin-top: 5px; }
+        .stat-icon { float: right; color: var(--theme-color); opacity: 0.3; font-size: 24px; }
+
+        /* --- Dashboard Split View --- */
+        .dashboard-split {
+            display: grid; grid-template-columns: 2fr 1fr; gap: 30px;
+        }
+
+        /* Section: Verification Queue */
+        .panel {
+            background: white; border: 1px solid #e2e8f0;
+            border-radius: var(--border-radius); padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0;
+        }
+        .panel-title { font-size: 18px; font-weight: 600; color: var(--theme-color); }
+
+        /* Table Styles */
+        .verify-table { width: 100%; border-collapse: collapse; }
+        .verify-table th { text-align: left; font-size: 12px; color: var(--text-muted); padding: 10px; background: #f7fafc; }
+        .verify-table td { padding: 12px 10px; font-size: 14px; border-bottom: 1px solid #f0f0f0; }
+        .verify-table tr:last-child td { border-bottom: none; }
+        
+        .status-badge {
+            padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+        }
+        .status-pending { background: #feebc8; color: #b7791f; }
+        
+        .action-btn {
+            border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: 0.2s;
+        }
+        .btn-view { background: #edf2f7; color: var(--text-dark); margin-right: 5px; }
+        .btn-verify { background: var(--success); color: white; }
+        .btn-reject { background: var(--danger); color: white; }
+        .action-btn:hover { opacity: 0.8; }
+
+        /* Section: Allocation Engine */
+        .pool-list { margin-bottom: 20px; }
+        .pool-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; background: #f7fafc; border-radius: 8px; margin-bottom: 10px;
+        }
+        .pool-info h4 { font-size: 14px; color: var(--text-dark); }
+        .pool-info p { font-size: 11px; color: var(--text-muted); }
+        .pool-count { font-weight: 700; color: var(--theme-color); }
+
+        .trigger-btn {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, #2C7A7B 0%, #234E52 100%);
+            color: white; border: none; border-radius: 8px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            box-shadow: 0 4px 6px rgba(44, 122, 123, 0.3);
+            transition: transform 0.1s;
+        }
+        .trigger-btn:active { transform: scale(0.98); }
+
+        /* Vacancy Matrix (Exact Match Visualization) */
+        .vacancy-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .v-card {
+            text-align: center; padding: 10px; background: var(--primary-bg);
+            border-radius: 8px; border: 1px solid #b2f5ea;
+        }
+        .v-num { font-size: 18px; font-weight: 700; color: var(--theme-color); }
+        .v-label { font-size: 10px; color: var(--text-muted); }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-building-columns"></i> SeatSync
+        </div>
+        <ul class="menu">
+            <li class="menu-item">
+                <a href="#" class="menu-link active">
+                    <i class="fa-solid fa-grid-2"></i> Dashboard
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="#" class="menu-link">
+                    <i class="fa-solid fa-file-circle-check"></i> 
+                    Verify Docs <span class="badge">12</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="#" class="menu-link">
+                    <i class="fa-solid fa-gears"></i> Allocation Engine
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="#" class="menu-link">
+                    <i class="fa-solid fa-bed"></i> Room Status
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="#" class="menu-link">
+                    <i class="fa-regular fa-user"></i> Student Records
+                </a>
+            </li>
+            <li class="menu-item" style="margin-top: auto;">
+                <a href="#" class="menu-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p style="color: var(--text-muted);">Shamsen Nahar Khan Hall Seat Allocation System</p>
+            </div>
+            <div class="header-meta">
+                <p><i class="fa-regular fa-calendar"></i> Jan 20, 2026</p>
+                <p>Admin: <strong>System Controller</strong></p>
+            </div>
+        </div>
+
+        <div class="hall-profile-card">
+            <img src="https://i.ytimg.com/vi/QNBHdYs9gDo/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLCBeydG6WrP0s6VVPIwyOSo1NnC6A" alt="Shamsen Nahar Khan Hall" class="hall-img">
+            <div>
+                <h3 style="color:var(--theme-color);">Shamsen Nahar Khan Hall</h3>
+                <p style="font-size:13px; color:var(--text-muted);">
+                    <i class="fa-solid fa-location-dot"></i> University Campus | 
+                    <i class="fa-solid fa-envelope"></i> admin@snkhall.edu.bd
+                </p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fa-solid fa-users-viewfinder stat-icon"></i>
+                <div class="stat-label">Total Applicants</div>
+                <div class="stat-value">542</div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-file-signature stat-icon" style="color: var(--warning); opacity: 1;"></i>
+                <div class="stat-label">Pending Verification</div>
+                <div class="stat-value" style="color: var(--warning);">12</div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-check-circle stat-icon" style="color: var(--success); opacity: 1;"></i>
+                <div class="stat-label">Verified & Ready</div>
+                <div class="stat-value" style="color: var(--success);">480</div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-door-open stat-icon"></i>
+                <div class="stat-label">Total Vacancies</div>
+                <div class="stat-value">150</div>
+            </div>
+        </div>
+
+        <div class="dashboard-split">
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title"><i class="fa-solid fa-list-check"></i> Pending Verification Queue</div>
+                    <a href="#" style="color: var(--theme-color); font-size:13px; text-decoration:none;">View All</a>
+                </div>
+                
+                <table class="verify-table">
+                    <thead>
+                        <tr>
+                            <th>Group ID</th>
+                            <th>Size</th>
+                            <th>Batch Score</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>GRP-2022-A4</strong><br><span style="color:#a0aec0; font-size:11px;">Leader: Sarah Khan.</span></td>
+                            <td><i class="fa-solid fa-user-group"></i> 4</td>
+                            <td>12 pts</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>
+                                <button class="action-btn btn-view" title="View PDF"><i class="fa-solid fa-eye"></i></button>
+                                <button class="action-btn btn-verify" title="Approve"><i class="fa-solid fa-check"></i></button>
+                                <button class="action-btn btn-reject" title="Reject"><i class="fa-solid fa-xmark"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>GRP-2021-B2</strong><br><span style="color:#a0aec0; font-size:11px;">Leader: Rahima Ullah.</span></td>
+                            <td><i class="fa-solid fa-user-group"></i> 2</td>
+                            <td>8 pts</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>
+                                <button class="action-btn btn-view"><i class="fa-solid fa-eye"></i></button>
+                                <button class="action-btn btn-verify"><i class="fa-solid fa-check"></i></button>
+                                <button class="action-btn btn-reject"><i class="fa-solid fa-xmark"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>GRP-2023-C3</strong><br><span style="color:#a0aec0; font-size:11px;">Leader: Tania Mollah.</span></td>
+                            <td><i class="fa-solid fa-user-group"></i> 3</td>
+                            <td>5 pts</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>
+                                <button class="action-btn btn-view"><i class="fa-solid fa-eye"></i></button>
+                                <button class="action-btn btn-verify"><i class="fa-solid fa-check"></i></button>
+                                <button class="action-btn btn-reject"><i class="fa-solid fa-xmark"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title"><i class="fa-solid fa-microchip"></i> Allocation Engine</div>
+                </div>
+
+                <div class="pool-list">
+                    <div class="pool-item">
+                        <div class="pool-info">
+                            <h4>Pool 4 (Groups of 4)</h4>
+                            <p>Competing for 4-Seat Rooms</p>
+                        </div>
+                        <div class="pool-count">12 Waiting</div>
+                    </div>
+                    <div class="pool-item">
+                        <div class="pool-info">
+                            <h4>Pool 3 (Groups of 3)</h4>
+                            <p>Competing for 3-Seat Rooms</p>
+                        </div>
+                        <div class="pool-count">05 Waiting</div>
+                    </div>
+                </div>
+
+                <button class="trigger-btn">
+                    <i class="fa-solid fa-lock"></i> LOCK & RUN ALLOCATION
+                </button>
+                <p style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:8px;">
+                    *Action is irreversible. Vacancies will be locked.
+                </p>
+
+                <hr style="border:0; border-top:1px solid #eee; margin: 20px 0;">
+
+                <h4 style="font-size:14px; color:var(--text-dark); margin-bottom:10px;">Exact Match Vacancies</h4>
+                <div class="vacancy-matrix">
+                    <div class="v-card">
+                        <div class="v-num">10</div>
+                        <div class="v-label">4-Seat Rooms</div>
+                    </div>
+                    <div class="v-card">
+                        <div class="v-num">02</div>
+                        <div class="v-label">3-Seat Rooms</div>
+                    </div>
+                    <div class="v-card">
+                        <div class="v-num">05</div>
+                        <div class="v-label">2-Seat Rooms</div>
+                    </div>
+                    <div class="v-card">
+                        <div class="v-num">08</div>
+                        <div class="v-label">1-Seat Rooms</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
